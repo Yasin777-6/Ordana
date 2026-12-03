@@ -8,6 +8,26 @@ Bodyguards and security staff are paid to watch every direction, but human eyes 
 
 > *Sak* (Kyrgyz: сак) means alert, watchful. *Сак бол!* means "Be careful!"
 
+<p>
+  <img src="assets/renders/studio-render.png" width="49%" alt="Concept render of the Sak vest from behind">
+  <img src="assets/renders/blind-zone.png" width="49%" alt="Concept diagram of the blind zone Sak watches">
+</p>
+
+*Concept renders (AI-generated), not photos of the prototype. Exploded view: [assets/renders/exploded-view.png](assets/renders/exploded-view.png).*
+
+## One rule: anything about to hit you
+Sak does not try to recognise every kind of danger. It asks one question about everything around you: **how many seconds until this reaches me?** (time-to-contact). The same rule covers:
+
+| Threat | How Sak sees it | Warning possible? (estimate) |
+|---|---|---|
+| Person rushing from behind | camera + distance sensors | yes, ~0.5–1 s |
+| Thrown object (stone, bottle) | radar velocity + 120 fps camera | yes for throws from ~8 m and farther. Point-blank throws are too fast for any human |
+| Scooter or bike from behind | radar + camera | yes, a common everyday case |
+| Falling object from above | cap camera looking up | yes from ~3 m and higher (falling 3 m takes ~0.78 s) |
+| Hazard on the floor (glass, nails) | shoe camera | yes, while walking |
+
+Flying insects do the same thing: they react to how fast an object grows in view (looming), not to what the object is.
+
 ## How it works
 
 ```
@@ -60,10 +80,11 @@ python approach_detector.py --rear          # camera pointing behind you
 - **Comparison:** the same test with and without the vest, both filmed.
 
 ## Roadmap
-1. **v0:** phone camera + ESP32 + 3–8 vibration motors on a compression shirt.
+1. **v0:** phone camera + ESP32 + 3–8 vibration motors on a compression shirt (people rushing in).
 2. Real bodyguard and security staff field tests in Bishkek.
-3. Tiered low-power sensing for a 10-hour shift.
-4. Team version: one guard's alert reaches the whole protection team.
+3. **v1:** add a 60 GHz radar and a 120 fps camera for thrown objects and fast vehicles. Add a cap camera for falling objects.
+4. Tiered low-power sensing for a 10-hour shift.
+5. Team version: one guard's alert reaches the whole protection team.
 
 ## Safety
 v0 uses vibration only. No electrical muscle stimulation is used or planned without proper certification.
