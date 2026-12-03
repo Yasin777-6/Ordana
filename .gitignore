@@ -1,0 +1,12 @@
+# Private plans, outreach lists and grant drafts: keep out of the public repo
+docs/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Test recordings and logs
+logs/
+*.csv
+*.mp4
