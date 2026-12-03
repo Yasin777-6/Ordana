@@ -77,23 +77,8 @@ A future version adds thin electrode patches that gently trigger the arm muscles
 ## What's in this repo
 | Path | What it is | Status |
 |---|---|---|
-| [`demo/sim/`](demo/sim/) | Browser simulator: top-down view, compares intent-based detection with distance-only detection, plus a 50-trial benchmark | Works. **Simulated data only** |
 | [`demo/camera/`](demo/camera/) | Camera detector (MediaPipe Pose): flags a person rushing toward the camera and reports left / center / right | Written, not yet tested on real video |
 | [`firmware/vest_esp32/`](firmware/vest_esp32/) | ESP32 firmware: receives alerts over serial and drives the vibration motors, with a fail-safe timeout | Written, waiting for parts |
-
-### Try the simulator
-Open `demo/sim/index.html` in any browser (no install). Click **Rush from behind**, switch modes, or run the benchmark.
-
-Simulated result (50 trials, assumed sensor noise of 3 cm / 5° / 15 Hz):
-
-| | Intent (Sak) | Distance only |
-|---|---|---|
-| Rushers warned before contact | 100% | 100% |
-| Correct direction | ~90–94% | ~92–96% |
-| Median warning time | **~0.66 s** | ~0.23 s |
-| False alarms per trial | **0** | ~1.0–1.3 |
-
-These numbers come from a **model**, not a real-world test. They show why intent matters (earlier warning, no false alarms from people walking by), and they set the target for the hardware test.
 
 ### Run the camera detector
 ```bash
