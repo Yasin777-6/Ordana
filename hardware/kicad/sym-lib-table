@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "Ordana")(type "KiCad")(uri "${KIPRJMOD}/ordana.kicad_sym")(options "")(descr "Ordana Sak parts"))
+)
