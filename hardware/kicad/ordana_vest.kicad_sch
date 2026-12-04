@@ -2957,7 +2957,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Ordana:ESP32-DevKitC_V4_Socket"
 			(at 76.2 106.68 0)
 			(hide yes)
 			(effects

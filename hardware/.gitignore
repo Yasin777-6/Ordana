@@ -1,0 +1,6 @@
+# local editor state and backups
+*.kicad_prl
+*-backups/
+_autosave-*
+*.blend1
+fp-info-cache

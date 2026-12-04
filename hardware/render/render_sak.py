@@ -4,7 +4,8 @@ Uses the STL files in hardware/enclosure. Run with Blender 4.2+ in the backgroun
 
     blender -b --factory-startup -P hardware/render/render_sak.py -- <view> <out.png>
 
-view: back, front, side, parts
+view: back, front, side, closeup, parts, board (belt pack opened with the PCB inside)
+Set ORDANA_BLEND=<file.blend> to also save the scene for opening in the Blender window.
 """
 
 import math
@@ -17,6 +18,7 @@ from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PARTS = os.path.join(os.path.dirname(HERE), "enclosure")
+BOARD_GLB = os.path.join(os.path.dirname(HERE), "kicad", "render", "ordana_vest_board.glb")
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ["back", os.path.join(HERE, "back.png")]
 VIEW, OUT = args[0], os.path.abspath(args[1])
 
@@ -180,6 +182,25 @@ def load_stl(name, material):
     return ob
 
 
+def load_board():
+    """KiCad 3D export of the driver PCB (scene units are mm), centred on X/Y with its bottom at z = 0."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=BOARD_GLB)
+    new = [o for o in bpy.data.objects if o not in before]
+    root = bpy.data.objects.new("driver_pcb", None)
+    coll.objects.link(root)
+    for o in new:
+        if o.parent is None:
+            o.parent = root
+    bpy.context.view_layer.update()
+    pts = [o.matrix_world @ Vector(c) for o in new if o.type == "MESH" for c in o.bound_box]
+    lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+    hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+    root.location = -Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
+    print("board size %.1f x %.1f x %.1f mm" % tuple(hi - lo))
+    return root
+
+
 def place(ob, origin, z_axis, x_axis, local_offset=(0, 0, 0)):
     """Orient ob so its local +Z = z_axis and +X = x_axis, at origin (+ offset in local axes)."""
     z = Vector(z_axis).normalized()
@@ -247,8 +268,8 @@ def build_sak():
     pack_p = surface(PACK_Z, PACK_ANG, 11)
     pack_n = normal(PACK_Z, PACK_ANG, 11)
     pack_t = Vector((0, 0, 1)).cross(pack_n)
-    motor_slot = pack_p + pack_t * 47 + pack_n * 19
-    usb_end = pack_p - pack_t * 47 + pack_n * 22
+    motor_slot = pack_p + pack_t * 62 + pack_n * 19
+    usb_end = pack_p - pack_t * 62 + pack_n * 22
 
     # 8 vibration pads at lower-rib height, clockwise from the front
     for k in range(8):
@@ -334,6 +355,17 @@ def build_parts():
         ob.location = (58 + k * 16, -136, 0)
 
 
+def build_board_view():
+    bpy.ops.mesh.primitive_plane_add(size=3000, location=(0, 0, -7))
+    bpy.context.active_object.data.materials.append(FLOOR)
+    load_stl("belt_pack_base", CASE)                 # floor top at z = 2, belt loop below z = 0
+    board = load_board()
+    board.location.z += 2 + 4.0                       # floor + standoffs
+    lid = load_stl("belt_pack_lid", ACCENT)
+    lid.rotation_euler = (math.pi, 0, 0)              # STL is print-side down; turn it back
+    lid.location = (0, 0, 26 + 85 + 4)                # lifted off: exploded view
+
+
 # ----------------------------------------------------------------------------- camera / light / render
 
 
@@ -392,6 +424,11 @@ if VIEW == "parts":
     look((30, -470, 430), (30, -40, 0), lens=58)
     light("key", (-300, -400, 600), 2.5e6, 600, (0, -30, 0))
     light("fill", (500, 200, 400), 1.0e6, 800, (0, -30, 0))
+elif VIEW == "board":
+    build_board_view()
+    look((-230, -260, 260), (0, 0, 30), lens=50)
+    light("key", (-300, -400, 600), 2.5e6, 600, (0, 0, 20))
+    light("fill", (500, 200, 400), 1.0e6, 800, (0, 0, 20))
 else:
     build_person()
     build_sak()
@@ -407,3 +444,6 @@ else:
     light("fill", (-2200, 800, 1200), 0.35e8, 2000)
 bpy.ops.render.render(write_still=True)
 print("saved", OUT)
+if os.environ.get("ORDANA_BLEND"):
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(os.environ["ORDANA_BLEND"]))
+    print("saved", os.environ["ORDANA_BLEND"])

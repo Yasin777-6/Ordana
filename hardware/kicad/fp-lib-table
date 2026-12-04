@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "Ordana")(type "KiCad")(uri "${KIPRJMOD}/ordana.pretty")(options "")(descr "Ordana Sak footprints"))
+)

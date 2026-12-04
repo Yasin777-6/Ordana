@@ -427,7 +427,7 @@ def build():
     for i, pname in enumerate(DEVKIT_RIGHT):
         nets[str(i + 20)] = "GND" if pname == "GND" else gpio_net.get(pname, "NC")
     s.place("Ordana:ESP32-DevKitC_V4", "U1", "ESP32-DevKitC_V4", 76.2, 106.68,
-            footprint="", pin_nets=nets)
+            footprint="Ordana:ESP32-DevKitC_V4_Socket", pin_nets=nets)
     s.text("ESP32-DevKitC V4 plugs into two 1x19 female headers.\n"
            "It is powered and talks to the phone/laptop over its own USB port.\n"
            "Only GND is shared with the motor supply. Do NOT link the 5V pins.",
