@@ -5,7 +5,8 @@ area behind you. The script tracks the nearest person with MediaPipe Pose,
 estimates how fast they are closing in from how quickly their body grows in
 the frame, and reports a direction: left / center / right.
 
-Optionally it sends the alert to the vest's ESP32 over serial, e.g. "L2\n".
+Optionally it sends the alert to the vest's ESP32 over serial as
+"<pad><level>\n", e.g. "42\n" = rush directly behind (pad 4, strong).
 
 Usage:
     pip install -r requirements.txt
@@ -75,6 +76,17 @@ def direction(x, rear):
     return side
 
 
+# Vest pads, clockwise from the front: 0 F, 1 FR, 2 R, 3 BR, 4 B, 5 BL, 6 L, 7 FL.
+# A rear camera only sees behind the wearer; a front camera only sees ahead.
+PADS_REAR = {"L": 5, "C": 4, "R": 3}
+PADS_FRONT = {"L": 7, "C": 0, "R": 1}
+
+
+def pad_for(side, rear):
+    """Vest pad number (0-7) for a camera-relative side, or None when clear."""
+    return (PADS_REAR if rear else PADS_FRONT).get(side)
+
+
 def main():
     args = parse_args()
     cap = cv2.VideoCapture(args.video if args.video else args.camera)
@@ -128,7 +140,8 @@ def main():
                 history.clear()
 
             if port:
-                port.write(f"{side if level else 'X'}{level}\n".encode())
+                pad = pad_for(side, args.rear) if level else None
+                port.write(f"{pad if pad is not None else 'X'}{level if pad is not None else 0}\n".encode())
             if log:
                 log.writerow([f"{now - t_start:.3f}", f"{scale or 0:.3f}", f"{growth:.2f}",
                               side, level, int(raised)])

@@ -78,7 +78,8 @@ A future version adds thin electrode patches that gently trigger the arm muscles
 | Path | What it is | Status |
 |---|---|---|
 | [`demo/camera/`](demo/camera/) | Camera detector (MediaPipe Pose): flags a person rushing toward the camera and reports left / center / right | Written, not yet tested on real video |
-| [`firmware/vest_esp32/`](firmware/vest_esp32/) | ESP32 firmware: receives alerts over serial and drives the vibration motors, with a fail-safe timeout | Written, waiting for parts |
+| [`firmware/vest_esp32/`](firmware/vest_esp32/) | ESP32 firmware: receives alerts over serial and drives 8 vibration pads, with a self-test and a fail-safe timeout | Compiles, waiting for parts |
+| [`hardware/`](hardware/) | v0 driver schematic (KiCad), 3D-printable belt pack, pad pods and magnetic collar camera pod (STL/STEP), renders, parts list and build guide | Designed, not yet built |
 
 ### Run the camera detector
 ```bash
