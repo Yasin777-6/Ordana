@@ -48,6 +48,7 @@ What the wearer has on:
 | [`enclosure/wearables.py`](enclosure/wearables.py) | Parametric source of the pad and collar pods | FreeCAD |
 | [`render/render_sak.py`](render/render_sak.py) | Makes the renders above from the STL files and the PCB model | Blender 4.2+ |
 | [`render/sak_v0_wearable.blend`](render/sak_v0_wearable.blend), [`sak_v0_board.blend`](render/sak_v0_board.blend) | The render scenes, to orbit around in Blender | Blender |
+| [`render/open_in_blender.py`](render/open_in_blender.py) | Opens a scene with the view fitted to the model (the scenes are in mm, so Blender's default view shows nothing): `blender render/sak_v0_wearable.blend -P render/open_in_blender.py` | Blender |
 | [`../firmware/vest_esp32/`](../firmware/vest_esp32/) | ESP32 firmware for 8 pads | Arduino IDE 2 |
 
 ## Driver PCB
