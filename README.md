@@ -4,6 +4,8 @@
 
 <h3 align="center">A wearable sixth sense for people who protect others.</h3>
 
+<p align="center"><a href="https://ordana-sak-prototype.brave-note-5854.chatgpt.site">Visit the Ordana Sak website</a></p>
+
 <p align="center">
   <img src="assets/renders/hero.jpg" width="49%" alt="Ordana Sak, front view">
   <img src="assets/renders/back.jpg" width="49%" alt="Ordana Sak, back view with collar sensor pod">
