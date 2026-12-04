@@ -74,12 +74,37 @@ A future version adds thin electrode patches that gently trigger the arm muscles
   <img src="assets/renders/turnaround-pro.jpg" width="90%" alt="Sak Pro turnaround: front, side, back and three-quarter">
 </p>
 
+## v0 prototype: the real design
+The concept renders above are the vision. This is what v0 actually is: a camera in a collar pod, 8 vibration pads around the ribs, and a belt pack with the driver board. Every part below is a real 3D-printable model or the actual PCB from [`hardware/`](hardware/), rendered in Blender. These are renders, not photos yet.
+
+<p align="center">
+  <img src="hardware/render/sak_v0_back.jpg" width="49%" alt="Sak v0 from behind: collar camera pod, back pads, belt pack">
+  <img src="hardware/render/sak_v0_closeup.jpg" width="49%" alt="Close-up: pad leads run along the waist into the belt pack">
+</p>
+<p align="center">
+  <img src="hardware/render/sak_v0_front.jpg" width="32%" alt="Sak v0 front view: front and side pads">
+  <img src="hardware/render/sak_v0_side.jpg" width="32%" alt="Sak v0 side view">
+  <img src="hardware/render/sak_v0_parts.jpg" width="32%" alt="All 3D-printed parts: belt pack, pad pods, collar pod">
+</p>
+
+### Driver board
+A 2-layer, 100 × 64 mm PCB: an ESP32 plugs into sockets and drives the 8 motors through MOSFETs, powered from a USB power bank. The Gerbers are ready to order from JLCPCB or PCBWay ([`hardware/kicad/fab/`](hardware/kicad/fab/)).
+
+<p align="center">
+  <img src="hardware/kicad/render/pcb_top.png" width="49%" alt="Driver PCB, top view">
+  <img src="hardware/kicad/render/pcb_iso.png" width="49%" alt="Driver PCB, 3D view">
+</p>
+<p align="center">
+  <img src="hardware/render/sak_v0_board.jpg" width="60%" alt="Belt pack opened: driver PCB inside, lid lifted off">
+</p>
+<p align="center"><sub>Build guide, parts list and wiring: <a href="hardware/README.md">hardware/README.md</a></sub></p>
+
 ## What's in this repo
 | Path | What it is | Status |
 |---|---|---|
 | [`demo/camera/`](demo/camera/) | Camera detector (MediaPipe Pose): flags a person rushing toward the camera and reports left / center / right | Written, not yet tested on real video |
 | [`firmware/vest_esp32/`](firmware/vest_esp32/) | ESP32 firmware: receives alerts over serial and drives 8 vibration pads, with a self-test and a fail-safe timeout | Compiles, waiting for parts |
-| [`hardware/`](hardware/) | v0 driver schematic (KiCad), 3D-printable belt pack, pad pods and magnetic collar camera pod (STL/STEP), renders, parts list and build guide | Designed, not yet built |
+| [`hardware/`](hardware/) | v0 driver schematic and routed PCB with factory files (KiCad), 3D-printable belt pack, pad pods and magnetic collar camera pod (STL/STEP), Blender renders, parts list and build guide | Designed, not yet built |
 
 ### Run the camera detector
 ```bash
