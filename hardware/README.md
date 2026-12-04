@@ -36,14 +36,39 @@ What the wearer has on:
 |---|---|---|
 | [`kicad/ordana_vest.kicad_sch`](kicad/ordana_vest.kicad_sch) | Schematic of the driver board ([PDF](kicad/ordana_vest.pdf)) | KiCad 10 |
 | [`kicad/tools/gen_schematic.py`](kicad/tools/gen_schematic.py) | Script that generates the schematic (change pins/parts here) | KiCad's Python |
+| [`kicad/ordana_vest.kicad_pcb`](kicad/ordana_vest.kicad_pcb) | 2-layer PCB, 100 × 64 mm, routed, DRC clean | KiCad 10 |
+| [`kicad/tools/gen_pcb.py`](kicad/tools/gen_pcb.py) | Script that places and routes the PCB from the schematic | KiCad's Python |
+| [`kicad/fab/ordana_vest_gerbers.zip`](kicad/fab/ordana_vest_gerbers.zip) | Gerbers + drill file, upload as-is to JLCPCB / PCBWay | – |
+| [`kicad/fab/ordana_vest_bom.csv`](kicad/fab/ordana_vest_bom.csv), [`ordana_vest_positions.csv`](kicad/fab/ordana_vest_positions.csv) | Parts list and pick-and-place file for factory assembly | spreadsheet |
 | [`enclosure/belt_pack_base.stl`](enclosure/belt_pack_base.stl), [`belt_pack_lid.stl`](enclosure/belt_pack_lid.stl) | 3D-printable belt pack | any slicer (Cura, PrusaSlicer, Bambu Studio) |
 | [`enclosure/*.step`](enclosure/) | Same parts for editing | FreeCAD, Fusion 360 |
 | [`enclosure/belt_pack.py`](enclosure/belt_pack.py) | Parametric source of the case | FreeCAD |
 | [`enclosure/pad_pod_body.stl`](enclosure/pad_pod_body.stl), [`pad_pod_cap.stl`](enclosure/pad_pod_cap.stl) | Vibration pad pod (print 8 of each) | any slicer |
 | [`enclosure/collar_pod_body.stl`](enclosure/collar_pod_body.stl), [`collar_pod_back.stl`](enclosure/collar_pod_back.stl), [`collar_base.stl`](enclosure/collar_base.stl) | Magnetic collar camera pod | any slicer |
 | [`enclosure/wearables.py`](enclosure/wearables.py) | Parametric source of the pad and collar pods | FreeCAD |
-| [`render/render_sak.py`](render/render_sak.py) | Makes the renders above from the STL files | Blender 4.2+ |
+| [`render/render_sak.py`](render/render_sak.py) | Makes the renders above from the STL files and the PCB model | Blender 4.2+ |
+| [`render/sak_v0_wearable.blend`](render/sak_v0_wearable.blend), [`sak_v0_board.blend`](render/sak_v0_board.blend) | The render scenes, to orbit around in Blender | Blender |
 | [`../firmware/vest_esp32/`](../firmware/vest_esp32/) | ESP32 firmware for 8 pads | Arduino IDE 2 |
+
+## Driver PCB
+
+<p align="center">
+  <img src="render/sak_v0_board.jpg" width="49%" alt="Belt pack opened: the driver PCB on its standoffs, lid lifted off">
+  <img src="kicad/render/pcb_top.png" width="49%" alt="PCB seen from the top (KiCad 3D view)">
+</p>
+
+* 2 layers, 100 × 64 mm, 1.6 mm, ground fill on both sides, four M2 holes 3.5 mm in from the corners.
+* The ESP32-DevKitC plugs into two 1×19 female headers (left half). The 8 motor channels are the rows on
+  the right, each ending in a JST-PH socket on the right edge, labelled with its pad number. USB-C power
+  input, fuse and capacitors are along the bottom edge.
+* All the small parts (0805 resistors, SOT-23 MOSFETs, SMA diodes) are on the top side, except the two
+  5.1 kΩ USB-C CC resistors on the bottom. That makes it a one-side SMD job if you order assembly.
+* **Order it:** upload `kicad/fab/ordana_vest_gerbers.zip` to JLCPCB or PCBWay with the default options
+  (2 layers, 1.6 mm, HASL). For assembly also upload `ordana_vest_bom.csv` and `ordana_vest_positions.csv`;
+  the female headers, JST sockets, USB-C and the electrolytic are through-hole, solder them yourself.
+* **Check before ordering:** the header rows are drawn 25.4 mm apart (the DevKitC V4 spacing as I remember
+  it). Measure your board between the centres of the two pin rows; if it differs, change `ROW_SPACING`
+  in `gen_pcb.py` and regenerate.
 
 ## Pad layout
 
@@ -78,8 +103,8 @@ so the board always boots, and every gate has a 100 kΩ pull-down so no motor tw
 |---|---|---|
 | 1 | ESP32-DevKitC V4 (ESP32-WROOM-32, 38 pins) | "ESP32 DevKitC 38 pin". A 30-pin board works too, but then re-check the pin numbers |
 | 2 | 1×19 female header, 2.54 mm | so the ESP32 can be unplugged |
-| 1 | Perfboard 70 × 50 mm | "PCB prototype board 5x7 cm" |
-| 8 | AO3400A N-MOSFET, SOT-23 | plus 8 "SOT-23 to DIP adapter" boards for perfboard; or use the NPN option below |
+| 1 | Driver PCB (`kicad/fab/ordana_vest_gerbers.zip`) | about $2–5 for 5 boards at JLCPCB / PCBWay. No PCB yet? A 7 × 9 cm perfboard works with the wiring below |
+| 8 | AO3400A N-MOSFET, SOT-23 | on perfboard you need "SOT-23 to DIP adapter" boards, or use the NPN option below |
 | 8 | SS14 Schottky diode (or 1N5819) | flyback diode, one across each motor |
 | 8 | 100 Ω resistor | gate resistor |
 | 8 | 100 kΩ resistor | gate pull-down |
@@ -118,8 +143,8 @@ Fine for one ~80 mA motor per channel.
 * The diode stripe (cathode, K) goes to +5 V.
 * The ESP32 is powered by its own USB cable (that is also the data link). Only **GND** is shared between
   the ESP32 and the motor supply. Do not connect the power bank's 5 V to the ESP32's 5 V pin.
-* Keep the ESP32's USB socket at one short edge of the perfboard, with the USB-C power input next to it
-  on the same edge: the case has both openings on that end and the motor-lead slot on the other.
+* On perfboard, copy the PCB layout: ESP32 USB socket and USB-C power input on one short edge (the case
+  has both openings on that end), motor sockets on the other short edge (motor-lead slot).
 
 ## Build steps
 
@@ -181,7 +206,10 @@ wear out fast.
   The camera pod fits a 32 × 32 mm board with 28 mm hole spacing; measure yours and change
   `CAM_BOARD` / `CAM_HOLE_PITCH` if it differs.
 * **Renders:** `blender -b --factory-startup -P render/render_sak.py -- back render/sak_v0_back.jpg`
-  (views: `back`, `front`, `side`, `closeup`, `parts`).
-* **Next step:** a real PCB. The schematic already has SMD footprints assigned (0805, SOT-23, SMA,
-  JST-PH), so in KiCad open the PCB editor, *Update PCB from Schematic*, lay it out at 70 × 50 mm and
-  order it from JLCPCB or PCBWay.
+  (views: `back`, `front`, `side`, `closeup`, `parts`, `board`). Set `ORDANA_BLEND=scene.blend` to also
+  save the scene for opening in Blender.
+* **PCB:** run `kicad/tools/gen_pcb.py` with KiCad's Python after changing the schematic. It rebuilds
+  `ordana_vest.kicad_pcb` (placement, tracks, ground fill); then check it with
+  `kicad-cli pcb drc --schematic-parity kicad/ordana_vest.kicad_pcb` and re-export the Gerbers. Or open the
+  board in KiCad and move things by hand from here on (don't rerun the script after that, it overwrites).
+  If the belt pack case must change size, update `PCB_L` / `PCB_W` in `enclosure/belt_pack.py`.

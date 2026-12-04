@@ -1,6 +1,6 @@
 """Ordana Sak v0 belt pack: 3D-printable case for the vest driver board.
 
-Holds a 70 x 50 mm perfboard (the driver from hardware/kicad) with an
+Holds the 100 x 64 mm driver PCB (hardware/kicad/ordana_vest.kicad_pcb) with an
 ESP32-DevKitC plugged into female headers. Has a belt loop for a belt up to
 40 mm wide, a port for the ESP32 USB cable, a port for the USB-C power-bank
 lead, and a slot for the 8 motor leads.
@@ -21,8 +21,8 @@ import Part
 V = App.Vector
 
 # --- parameters -------------------------------------------------------------
-PCB_L, PCB_W, PCB_T = 70.0, 50.0, 1.6   # 7 x 5 cm perfboard
-PCB_HOLE_INSET = 2.5                    # centre of the perfboard corner holes from each edge
+PCB_L, PCB_W, PCB_T = 100.0, 64.0, 1.6  # hardware/kicad/ordana_vest.kicad_pcb
+PCB_HOLE_INSET = 3.5                    # M2 holes, centre distance from each board edge
 STANDOFF_H = 4.0                        # room for solder joints under the board
 STANDOFF_D, STANDOFF_HOLE = 5.0, 1.8    # M2 self-tapping screws
 END_ZONE = 8.0                          # free space at each end for screw posts and cables
@@ -35,11 +35,11 @@ POST_D, POST_HOLE = 6.0, 2.5            # lid screws: M3 x 8 self-tapping
 LID_T, LIP_H, LIP_GAP = 2.0, 2.0, 0.25
 LID_SCREW_CLEAR = 3.4
 
-# Ports on the -X end (board layout from hardware/README.md: devkit USB at the -X edge).
-DEVKIT_USB = dict(y=0.0, z_above_board=11.5, w=13.0, h=9.0)    # USB cable to phone / laptop
-POWER_USB = dict(y=-18.0, z_above_board=2.0, w=12.0, h=7.0)    # USB-C lead from power bank
+# Ports on the -X end. +Y in the case = the board edge nearest the ESP32 USB-C label side (U1 row 1).
+DEVKIT_USB = dict(y=7.3, z_above_board=11.5, w=13.0, h=9.0)    # ESP32 USB cable to the laptop
+POWER_USB = dict(y=-20.0, z_above_board=1.6, w=13.5, h=8.0)   # USB-C lead from the power bank
 # Motor lead slot on the +X end.
-MOTOR_SLOT = dict(w=34.0, h=6.0, z_above_floor=10.0)
+MOTOR_SLOT = dict(w=48.0, h=7.0, z_above_floor=11.0)
 
 BELT_W, BELT_T = 42.0, 4.5              # tunnel for a belt up to 40 mm x 4 mm
 LOOP_LEN, LOOP_PLATE = 34.0, 2.5
